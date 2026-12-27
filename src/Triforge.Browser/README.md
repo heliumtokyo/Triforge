@@ -1,0 +1,7 @@
+# Browser PPU host
+
+This standalone target compiles the existing Triforge scanline renderer and exposes its true-color tile and object extensions to a JavaScript host via .NET 9 WebAssembly. It has no reference to the original game, launcher, editor, ROM tools, or MonoGame. The host supplies its own artwork, maps, input and gameplay. It does not play ROMs or .tfgame files.
+
+From the repo root run `dotnet publish src/Triforge.Browser -c Release -o local/web` and serve `local/web/wwwroot` over HTTP. Open `smoke.html` for a render and collision check. Deploy the generated `_framework` directory with the project's license and third-party notices, including the runtime's notices.
+
+Use the example in [smoke.html](wwwroot/smoke.html) as the initialization contract. Reset takes map dimensions in 16px cells and row-major terrain flags. Image takes an integer handle, dimensions and RGBA bytes. Upload images before laying down tiles. Map takes layer 1 for ground or 0 for overhead cover, and an Int32Array of image handles (-1 means empty). CanWalk tests a box centered on a pixel with the specified half extents against a blocking bitmask and world bounds. Render takes the camera origin and a front-to-back Int32Array of image, x, y, flags tuples. Bit 0 mirrors, bit 1 brightens and bit 2 draws above the foreground. It returns 320 × 224 RGBA bytes. The PPU works in 15-bit color and renders binary transparency.
